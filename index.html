@@ -151,12 +151,16 @@ function R(){document.documentElement.lang=S.lang;document.documentElement.dir=S
  document.getElementById('n').innerHTML=[['home','♟️','play'],['puz','🧩','puz'],['onl','🌐','onl'],['prof','👤','prof']].map(x=>`<button class="${tab==x[0]?'on':''}" onclick="go('${x[0]}')"><span>${x[1]}</span>${t(x[2])}</button>`).join('')}
 // ======================= ÇEVRİMİÇİ (Supabase) =======================
 const SBU='https://eijxuopvcinqqlxubqtg.supabase.co',SBK='sb_publishable_bj3dO6UP36FyK6SljEMSbw_Mhshi_ay';
-const L2={conn:['Bağlanıyor…','Connecting…','جارٍ الاتصال…'],nolib:['Çevrimiçi bağlantı yüklenemedi. İnternetini kontrol et.','Could not load the online connection. Check your internet.','تعذّر تحميل الاتصال. تحقق من الإنترنت.'],retry:['Tekrar dene','Retry','أعد المحاولة'],find:['Rakip bul','Find opponent','ابحث عن خصم'],srch:['Rakip aranıyor…','Searching for an opponent…','جارٍ البحث عن خصم…'],cncl:['İptal','Cancel','إلغاء'],undoreq:['Geri alma iste','Request undo','اطلب التراجع'],undoq:['Rakibin geri almak istiyor. Kabul ediyor musun?','Your opponent wants to undo a move. Accept?','خصمك يريد التراجع. هل توافق؟'],acc:['Kabul','Accept','قبول'],dec:['Reddet','Decline','رفض'],wait:['Rakibin cevabı bekleniyor…','Waiting for your opponent…','بانتظار رد الخصم…'],sure:['Emin misin?','Are you sure?','هل أنت متأكد؟'],ok:['Tamam','OK','حسنًا'],onlp:['Çevrimiçi profil','Online profile','الملف الأونلاين'],resume:['Maça dön','Back to the game','العودة إلى المباراة'],info:['Çevrimiçi altın ve Elo, çevrimdışı olanlardan ayrıdır. Geri alma yalnızca rakip kabul ederse olur. Süren dolarsa maçı kaybedersin.','Online gold and Elo are separate from offline. Undo only works if your opponent agrees. You lose if your time runs out.','الذهب والتصنيف في الأونلاين منفصلان عن الأوفلاين. التراجع فقط بموافقة الخصم. تخسر إذا انتهى وقتك.']};
+const L2={conn:['Bağlanıyor…','Connecting…','جارٍ الاتصال…'],nolib:['Çevrimiçi bağlantı yüklenemedi. İnternetini kontrol et.','Could not load the online connection. Check your internet.','تعذّر تحميل الاتصال. تحقق من الإنترنت.'],retry:['Tekrar dene','Retry','أعد المحاولة'],find:['Rakip bul','Find opponent','ابحث عن خصم'],srch:['Rakip aranıyor…','Searching for an opponent…','جارٍ البحث عن خصم…'],cncl:['İptal','Cancel','إلغاء'],undoreq:['Geri alma iste','Request undo','اطلب التراجع'],undoq:['Rakibin geri almak istiyor. Kabul ediyor musun?','Your opponent wants to undo a move. Accept?','خصمك يريد التراجع. هل توافق؟'],acc:['Kabul','Accept','قبول'],dec:['Reddet','Decline','رفض'],wait:['Rakibin cevabı bekleniyor…','Waiting for your opponent…','بانتظار رد الخصم…'],sure:['Emin misin?','Are you sure?','هل أنت متأكد؟'],ok:['Tamam','OK','حسنًا'],onlp:['Çevrimiçi profil','Online profile','الملف الأونلاين'],resume:['Maça dön','Back to the game','العودة إلى المباراة'],notturn:['Sıra rakipte','Not your turn','ليس دورك'],okc:['Bağlı','Connected','متصل'],lost:['Bağlantı yok, yeniden deniyor…','Connection lost, retrying…','لا يوجد اتصال، جارٍ إعادة المحاولة…'],info:['Çevrimiçi altın ve Elo, çevrimdışı olanlardan ayrıdır. Geri alma yalnızca rakip kabul ederse olur. Süren dolarsa maçı kaybedersin.','Online gold and Elo are separate from offline. Undo only works if your opponent agrees. You lose if your time runs out.','الذهب والتصنيف في الأونلاين منفصلان عن الأوفلاين. التراجع فقط بموافقة الخصم. تخسر إذا انتهى وقتك.']};
 const t2=k=>L2[k][li()];
 let SB=null,NET={uid:null,pr:null,room:1,tm:60,g:null,opp:null,my:1,st:'',err:'',fin:null,before:null,busy:0};
 const sbc=()=>SB||(typeof supabase!='undefined'?(SB=supabase.createClient(SBU,SBK)):null);
 const rkOf=e=>{let k=0;RT.forEach((v,i)=>{if(e>=v)k=i});return k};
 const POLL=()=>window.__POLL||1500;
+const wt=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms||window.__WT||8000))]);   // yanıt gelmezse bekleme
+const nowS=()=>Date.now()+(NET.off||0);                                                                          // sunucu saatine göre şimdi
+let HT=0;function hint(m){if(!G)return;G.hint=m;R();clearTimeout(HT);HT=setTimeout(()=>{if(G&&G.hint){G.hint='';R()}},2000)}
+const conn=()=>{const ok=(NET.bad||0)<2&&Date.now()-(NET.ls||0)<6000;return `<span style="color:${ok?'#2a9d5c':'#d33'}">● ${ok?t2('okc'):t2('lost')}</span>`};
 function go(v){V=v;if(v=='onl')netInit();R()}
 async function refreshProf(){const r=await sbc().from('profiles').select('*').eq('id',NET.uid).single();if(r.data)NET.pr=r.data}
 async function netInit(){const c=sbc();if(!c){NET.err='lib';return R()}
@@ -176,34 +180,36 @@ async function netFind(){const c=sbc();NET.err='';if(+NET.pr.gold<RM[NET.room][3
  if(r.error){NET.err=r.error.message;return R()}
  if(r.data){const g=await c.from('games').select('*').eq('id',r.data).single();return netOpen(g.data)}
  NET.st='search';clearInterval(NET.poll);
- NET.poll=setInterval(async()=>{try{const ag=await c.from('games').select('*').eq('status','active').limit(1);
-  if(ag.data&&ag.data[0]){clearInterval(NET.poll);NET.st='';snd('mv');await netOpen(ag.data[0])}}catch(e){}},POLL());R()}
+ NET.poll=setInterval(async()=>{if(NET.sb&&Date.now()-NET.sb<10000)return;NET.sb=Date.now();try{const ag=await wt(c.from('games').select('*').eq('status','active').limit(1));
+  if(ag.data&&ag.data[0]){clearInterval(NET.poll);NET.st='';snd('mv');await netOpen(ag.data[0])}}catch(e){}NET.sb=0},POLL());R()}
 async function netCancel(){clearInterval(NET.poll);NET.st='';try{await sbc().rpc('leave_queue')}catch(e){}R()}
 async function netOpen(g){NET.my=g.white==NET.uid?1:-1;NET.fin=null;NET.g=null;NET.cfm=0;NET.err='';
  const oid=NET.my==1?g.black:g.white,r=await sbc().from('profiles').select('*').eq('id',oid).single();
- NET.opp=r.data||{name:'?',avatar:0,elo:1000};clearInterval(NET.poll);clearInterval(NET.tick);
+ NET.opp=r.data||{name:'?',avatar:0,elo:1000};NET.off=null;NET.ls=Date.now();NET.bad=0;clearInterval(NET.poll);clearInterval(NET.tick);
  netApply(g);V='net';NET.poll=setInterval(netPoll,POLL());NET.tick=setInterval(netTick,1000);R()}
 function netApply(g){const old=NET.g,my=NET.my;
+ if(old&&g.version<old.version)return false;
+ if(!old||old.version!=g.version){const est=new Date(g.deadline)-g.move_time*1000-Date.now();NET.off=NET.off==null?est:Math.max(NET.off,est)}
  if(old&&old.version==g.version&&old.status==g.status&&old.undo_by==g.undo_by)return false;
  NET.g=g;G={mode:'net',b:g.board,turn:g.turn,pre:[],last:g.last_move,over:g.status!='active',room:g.room,my,flip:my==-1,res:g.result,moves:[]};
  G.moves=(!G.over&&g.turn==my)?gen(g.board.slice(),my):[];
  if(old&&old.version!=g.version&&g.turn==my&&g.status=='active')snd(g.last_move&&g.last_move.length>2?'cp':'mv');
  if(g.status!='active')netFinish();return true}
-async function netSync(){if(!NET.g)return;const r=await sbc().from('games').select('*').eq('id',NET.g.id).single();
+async function netSync(){if(!NET.g)return;const r=await wt(sbc().from('games').select('*').eq('id',NET.g.id).single());
  if(r.data&&netApply(r.data)&&V=='net'){R();const g=r.data;if(g.last_move&&g.turn==NET.my&&g.status=='active')anim({path:g.last_move})}}
-async function netPoll(){if(NET.pb||!NET.g||NET.g.status!='active')return;NET.pb=1;try{await netSync()}catch(e){}NET.pb=0}
-function netTick(){const g=NET.g;if(!g||g.status!='active')return;const left=Math.max(0,Math.ceil((new Date(g.deadline)-Date.now())/1000)),e=document.getElementById('nt');
- if(e)e.textContent='⏱ '+left;if(left<=5&&left>0&&g.turn==NET.my)snd('tick');
+async function netPoll(){if(!NET.g||NET.g.status!='active'||(NET.pb&&Date.now()-NET.pb<10000))return;NET.pb=Date.now();try{await netSync();NET.ls=Date.now();NET.bad=0}catch(e){NET.bad=(NET.bad||0)+1}NET.pb=0}
+function netTick(){const g=NET.g;if(!g||g.status!='active')return;const left=Math.max(0,Math.ceil((new Date(g.deadline)-nowS())/1000)),e=document.getElementById('nt'),nc=document.getElementById('nc');
+ if(e)e.textContent='⏱ '+left;if(nc)nc.innerHTML=conn();if(left<=5&&left>0&&g.turn==NET.my)snd('tick');
  if(left<=0&&(!NET.cl||Date.now()-NET.cl>3000)){NET.cl=Date.now();sbc().rpc('claim_timeout',{p_game:g.id}).then(r=>{if(r.data)netSync()})}}
 async function netFinish(){if(NET.fin)return;NET.fin={};clearInterval(NET.poll);clearInterval(NET.tick);
  const g=NET.g,res=g.result=='draw'?'drw':g.result==(NET.my==1?'white':'black')?'win':'lose';snd(res=='win'?'win':res=='lose'?'lose':'mv');
  try{await refreshProf()}catch(e){}const b=NET.before||{elo:NET.pr.elo,gold:+NET.pr.gold};
  NET.fin={res,de:NET.pr.elo-b.elo,dg:+NET.pr.gold-b.gold};R()}
-function nclk(i){if(G.over||G.turn!=G.my||NET.busy)return;const np=[...G.pre,i],c=G.moves.filter(m=>np.every((x,j)=>m.path[j]==x));
+function nclk(i){if(G.over)return;if(G.turn!=G.my)return hint(t2('notturn'));if(NET.busy&&Date.now()-NET.busy<15000)return;const np=[...G.pre,i],c=G.moves.filter(m=>np.every((x,j)=>m.path[j]==x));
  if(c.length){G.pre=np;const f=c.find(m=>m.path.length==np.length);if(f)return netSend(f)}
- else G.pre=G.moves.some(m=>m.path[0]==i)?[i]:[];R()}
-async function netSend(m){NET.busy=1;G.pre=[];let ok=true;
- try{const r=await sbc().functions.invoke('game',{body:{game_id:NET.g.id,path:m.path}});
+ else{if(G.moves.some(m=>m.path[0]==i))G.pre=[i];else{G.pre=[];if(G.b[i]*G.my>0&&G.moves[0]&&G.moves[0].caps.length)return hint(t('cap'))}}R()}
+async function netSend(m){NET.busy=Date.now();G.pre=[];let ok=true;
+ try{const r=await wt(sbc().functions.invoke('game',{body:{game_id:NET.g.id,path:m.path}}),15000);
   if(r.error){ok=false;let msg;try{msg=(await r.error.context.json()).error}catch(e){msg=r.error.message}NET.err=msg}else NET.err=''}
  catch(e){ok=false;NET.err=e.message}
  NET.busy=0;try{await netSync()}catch(e){}if(ok){snd(m.caps.length?'cp':'mv');anim(m)}else R()}
@@ -223,16 +229,17 @@ function vOnl(){let h=`<h1>${t('onl')}</h1>`;
  else h+=`<h2>${t('room')}</h2><div class="gr">${RM.map((r,i)=>`<button class="ch t ${NET.room==i?'on':''}" onclick="NET.room=${i};R()">${r[5][li()]}<br><small>${cn} ${fm(r[3])} → ${fm(Math.floor(r[3]*1.9))}</small></button>`).join('')}</div><h2>${t('tm')}</h2><div class="gr">${[15,30,60,120].map(v=>`<button class="ch t ${NET.tm==v?'on':''}" onclick="NET.tm=${v};R()">${v} s</button>`).join('')}</div><button class="b" style="width:100%;margin-top:14px" ${poor?'disabled':''} onclick="netFind()">⚔️ ${t2('find')}</button>${poor?`<p class="m">${t('noG')}</p>`:''}${errP()}<p class="m">${t2('info')}</p>`;
  return h+lockCards()}
 function vNet(){const g=NET.g;if(!g)return vOnl();const o=NET.opp,f=NET.fin,me=NET.my,cnt=s=>'● '+G.b.filter(x=>x*s>0).length,
- left=Math.max(0,Math.ceil((new Date(g.deadline)-Date.now())/1000)),mine=g.turn==me;
+ left=Math.max(0,Math.ceil((new Date(g.deadline)-nowS())/1000)),mine=g.turn==me;
  let h=`<div class="bar"><button class="b s" onclick="V='onl';R()">‹ ${t('back')}</button><span class="g"></span><span class="e">${AV[o.avatar]||'🧑'}</span><b>${esc(o.name||'?')}</b><span class="m">${t('elo')} ${o.elo} ${cnt(-me)}</span></div>`+board();
  if(f&&f.res)h+=`<div class="ov"><b>${t(f.res)}</b><div class="m">${t('elo')} ${NET.pr.elo} (${f.de>0?'+':''}${f.de}) · ${cn} ${f.dg>0?'+':''}${fm(f.dg)}</div><div style="margin-top:8px"><button class="b" onclick="netDone()">${t2('ok')}</button></div></div>`;
  else if(g.status!='active')h+=`<div class="st">…</div>`;
- else{h+=`<div class="st">${mine?t('you')+(G.moves[0]&&G.moves[0].caps.length?' · '+t('cap'):''):t('opp')} <span id="nt" class="m">⏱ ${left}</span></div>`;
+ else{h+=`<div class="st">${mine?t('you')+(G.moves[0]&&G.moves[0].caps.length?' · '+t('cap'):''):t('opp')} <span id="nt" class="m">⏱ ${left}</span>${G.hint?` <span style="color:#d33">· ${esc(G.hint)}</span>`:''}</div><div id="nc" class="m" style="text-align:center;font-size:12px">${conn()}</div>`;
   if(g.undo_by&&g.undo_by!=NET.uid)h+=`<div class="ov">${t2('undoq')}<div style="margin-top:8px"><button class="b" onclick="netUndo(1)">${t2('acc')}</button> <button class="b s" onclick="netUndo(0)">${t2('dec')}</button></div></div>`;
   else if(g.undo_by)h+=`<div class="st m">${t2('wait')}</div>`;
   h+=`<div class="bar" style="justify-content:center">`+(!mine&&g.prev&&!g.undo_by?`<button class="b s" onclick="netUndoReq()">↩ ${t2('undoreq')}</button>`:'')+`<button class="b s" onclick="netResign()">🏳 ${NET.cfm?t2('sure'):t('rsg')}</button></div>`}
  h+=errP();
  return h+`<div class="bar"><span class="e" style="${fr()}">${AV[S.av]}</span><b>${nm()}</b><span class="m">${t('elo')} ${NET.pr?NET.pr.elo:''} ${cnt(me)}</span></div>`}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.g)netPoll()});window.addEventListener('online',()=>{if(NET.g)netPoll()});window.addEventListener('focus',()=>{if(NET.g)netPoll()});
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 R();
