@@ -1,16 +1,26 @@
 {
-  "name": "Türk Daması",
-  "short_name": "Dama",
-  "description": "Türk daması: bilgisayara karşı, bulmaca ve çevrimiçi",
+  "name": "Dama Köşkü",
+  "short_name": "Dama Köşkü",
+  "description": "Dama Köşkü: Türk daması, bilgisayara karşı, bulmaca ve çevrimiçi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#12182a",
-  "theme_color": "#0e8f8a",
+  "background_color": "#0a1230",
+  "theme_color": "#0a1230",
   "lang": "tr",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

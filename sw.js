@@ -1,5 +1,5 @@
 // Önce internetten dener (hep güncel sürüm), internet yoksa önbellekten açar: oyun çevrimdışı çalışır.
-const C = 'dama-v1';
+const C = 'dama-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'])).then(() => self.skipWaiting()));
 });
