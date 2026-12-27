@@ -136,6 +136,7 @@ off:['Çevrimdışı oyun hazır. Çevrimiçi özellikler sunucu ile gelecek.','
 pt:[['Zorunlu çok taş alma','Forced multi-capture','الأخذ الإجباري المتعدد'],['Uçan dama taşı','The flying king','الدامة الطائرة'],['Yan alma','Sideways capture','الأخذ الجانبي']],
 pr:[['Taş en çok taşı alan yolu zorunlu seçer. Soldaki taşla oyna.','The most captures are mandatory. Play with the left piece.','الأخذ الأكثر إلزامي. العب بالحجر الأيسر.'],['Dama taşı düz çizgide uçarak alır. Doğru inişi seç.','A king captures from a distance. Pick the right landing square.','الدامة تأخذ من بعيد. اختر مربع الهبوط الصحيح.'],['Taşlar ileri ve yana alır. Yana alıp ileri devam et.','Men capture forward and sideways. Go sideways, then forward.','الحجر يأخذ للأمام وللجانب. خذ جانبًا ثم للأمام.']]};
 const SKN=['#f1c9a5','#e0ac82','#c68863','#a86b47'],HK={k:'#1c1a1d',d:'#3a2618',b:'#5a3a22',g:'#9aa0a8',w:'#ecedf0',a:'#7a3320'};
+const AIREW=[60,100,160,240,360,550];
 const OP=[
 [{bg:'#2a5c6b',s:SKN[1],h:[1,HK.w],b:[1,HK.w],hat:['cap','#6b7280'],c:'#6b4f3a'},['Rıfat Amca','Uncle Rıfat','العم رفعت'],900,['Kahvehane Ağası','Teahouse Elder','شيخ المقهى']],
 [{bg:'#5b3a78',s:SKN[0],hat:['scarf','#8a2447'],g:1,c:'#2f6b4f',w:1},['Selma Hanım','Ms. Selma','السيدة سلمى'],1150,['Mahalle Şampiyonu','Neighborhood Champion','بطلة الحي']],
@@ -193,7 +194,7 @@ function tstart(){clearInterval(TI);if(G.mode!='ai'||!S.tm)return;G.t=S.tm;TI=se
 function end(r){G.over=1;G.res=r;clearInterval(TI);if(G.mode!='ai')return;snd(r=='win'?'win':r=='lose'?'lose':'mv');const o=OP[G.lv],rm=RM[G.room],sc=r=='win'?1:r=='drw'?.5:0,K=S.gm<20?40:24,e=1/(1+Math.pow(10,(o[2]-S.elo)/400));
  S.gm++;S[r=='win'?'w':r=='drw'?'d':'l']++;G.de=0;
  if(!G.ud){G.de=Math.round(K*(sc-e));S.elo=Math.max(100,S.elo+G.de)}
- const gain=r=='win'?rm[4]:r=='drw'?rm[3]:0;S.g+=gain;G.pg=gain-rm[3];
+ const gain=r=='win'?AIREW[G.lv]:r=='drw'?Math.floor(AIREW[G.lv]/2):0;S.g+=gain;G.pg=gain;
  if(r=='win'&&G.lv>=S.un&&S.un<5)S.un=G.lv+1;sv()}
 function skn(i){const s=SK[i];if(S.own.includes(i))S.sk=i;else if(S.g>=s[4]){S.g-=s[4];S.own.push(i);S.sk=i}else MSG=t('noG');sv();R()}
 function drop(){const r=Math.random();return r<.6?300+(Math.random()*5|0)*100:r<.9?1000+(Math.random()*4|0)*500:r<.99?5000:20000}
@@ -202,7 +203,7 @@ function box(ad){const d=new Date().toISOString().slice(0,10);
  const v=drop();S.g+=v;sv();MSG='🎁 '+t('got')+' '+cn+' '+fm(v);R()}
 function adv(){if(AD)return;let n=5;MSG='📺 '+n;R();AD=setInterval(()=>{n--;if(n<=0){clearInterval(AD);AD=0;box(1)}else{MSG='📺 '+n;R()}},1000)}
 function newG(mode,lv,b){G={mode,lv,b,turn:1,pre:[],idle:0,over:0,res:'',busy:0,hist:[],rep:{},last:null};G.moves=gen(G.b,1)}
-function st(i){const rm=RM[S.rm];if(S.g<rm[3]){MSG=t('noG');V='home';return R()}S.g-=rm[3];sv();newG('ai',i,init());G.room=S.rm;V='game';tstart();R()}
+function st(i){newG('ai',i,init());G.room=Math.min(i,4);V='game';tstart();R()}
 function pz(i){const b=PZ[i].join('').split('').map(x=>({'.':0,w:1,W:2,b:-1,B:-2})[x]);newG('puz',i,b);G.sc={};G.moves.forEach(m=>G.sc[m.path.join()]=-ab(app(b,m),-1,4,-1e9,1e9));G.bs=Math.max(...Object.values(G.sc));clearInterval(TI);V='game';R()}
 function und(){if(G.over||G.busy||G.turn!=1||!G.hist.length)return;const s=G.hist.pop();Object.assign(G,s,{pre:[],turn:1,ud:1,t:S.tm});G.moves=gen(G.b,1);R()}
 function rsg(){if(G.over||G.busy)return;end('lose');R()}
@@ -311,7 +312,7 @@ function resModal(){const w=G.res=='win',ai=G.mode=='ai',p=G.mode=='puz';
 function vGame(){const p=G.mode=='puz',o=OP[G.lv],rm=RM[G.room||0];
  if(p)return gbar("V='puz';R()",pt(G.lv))+`<div class="panel tip"><span>💡</span><div>${pr(G.lv)}</div></div>`+board()+(G.over?resModal():'');
  const th=G.turn==-1&&!G.over,capNote=G.turn==1&&G.moves[0]&&G.moves[0].caps.length;
- return gbar("V='ai';R()",rm[5][li()],`<span class="chip2">${cn} ${fm(rm[3])}</span>`)+plRow(o[0],o[1][li()],o[3][li()]+' · '+t('elo')+' '+o[2],pcnt(-1),th,'#c9a24a')+board()+
+ return gbar("V='ai';R()",o[3][li()],`<span class="chip2">${cn} ${fm(AIREW[G.lv])}</span>`)+plRow(o[0],o[1][li()],o[3][li()]+' · '+t('elo')+' '+o[2],pcnt(-1),th,'#c9a24a')+board()+
  `<div class="st">${G.over?'':G.turn==1?`<span class="pill me">${t('you')}${capNote?' · '+t('cap'):''}</span>`:`<span class="pill">${t('opp')} <span class="dots"><i></i><i></i><i></i></span></span>`}${S.tm&&!G.over?` <span id="tm" class="chip2">⏱ ${G.t}</span>`:''}</div>`+
  `<div class="acts"><button class="btn ghost" onclick="und()">${IC.undo.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')} ${t('und')}</button><button class="btn ghost" onclick="rsg()">${IC.flag.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')} ${t('rsg')}</button></div>`+
  plRow(AV[S.av],nm(),L.rk[rk()][li()]+' · '+t('elo')+' '+S.elo,pcnt(1),G.turn==1&&!G.over,FC[rk()])+(G.over?resModal():'')}
@@ -322,8 +323,8 @@ function vHome(){const can=S.bx!=today(),left=S.exd==today()?3-S.ex:3;
  <button class="big ind" onclick="V='ai';R()"><span class="ic">${IC.robot}</span><span><b>${t3('vsai')}</b><small>${t3('aisub')}</small></span></button>
  <div class="tiles"><button class="tile" onclick="go('puz')">${IC.puz}${t('puz')}</button><button class="tile" onclick="V='rules';R()">${IC.book}${t3('rules')}</button><button class="tile" onclick="go('shop')">${IC.shop}${t3('shop')}</button></div>
  <div class="panel row"><span class="gift">🎁</span><div class="g"><b>${t('box')}</b><br><small>${can?'':t('come')}</small></div>${can?`<button class="btn gold" onclick="box(0)">${t('open')}</button>`:''}</div>`+(left>0?`<button class="btn ghost block" onclick="adv()">📺 ${t('ad')} (${left})</button>`:'')}
-function vAi(){let h=gbar("V='home';R()",t3('vsai'))+hud()+`<h2>${t('room')}</h2><div class="rooms">${RM.map((r,i)=>roomCard(i,S.rm==i,`S.rm=${i};sv();R()`)).join('')}</div><h2>${t('lvl')}</h2>`;
- OP.forEach((o,i)=>{const ok=i<=S.un;h+=`<div class="opp ${ok?'':'lk'}"><div class="ava" style="--s:58px;--fc:${ok?'#c9a24a':'#6b7080'}">${avatar(o[0])}</div><div class="g"><b>${o[1][li()]}</b><div class="tt">${o[3][li()]}</div><div class="elo">${t('elo')} ${o[2]}</div><div class="meter">${OP.map((_,j)=>`<i class="${j<=i?'f':''}"></i>`).join('')}</div></div>${ok?`<button class="btn" onclick="st(${i})">${IC.sword.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')} ${t('play')}</button>`:`<span style="width:30px;color:var(--mut)">${IC.lock}</span>`}</div>`});return h}
+function vAi(){let h=gbar("V='home';R()",t3('vsai'))+hud()+`<h2>${t('lvl')}</h2>`;
+ OP.forEach((o,i)=>{const ok=i<=S.un;h+=`<div class="opp ${ok?'':'lk'}"><div class="ava" style="--s:58px;--fc:${ok?'#c9a24a':'#6b7080'}">${avatar(o[0])}</div><div class="g"><b>${o[1][li()]}</b><div class="tt">${o[3][li()]}</div><div class="elo">${t('elo')} ${o[2]} · ${cn} ${fm(AIREW[i])}</div><div class="meter">${OP.map((_,j)=>`<i class="${j<=i?'f':''}"></i>`).join('')}</div></div>${ok?`<button class="btn" onclick="st(${i})">${IC.sword.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')} ${t('play')}</button>`:`<span style="width:30px;color:var(--mut)">${IC.lock}</span>`}</div>`});return h}
 function vPuz(){return hud()+`<h2>${t('puz')}</h2><div class="pgrid">`+PZ.map((_,i)=>`<button class="ptile ${S.pz>i?'done':''}" onclick="pz(${i})"><b>${i+1}</b><small>${pt(i)}</small></button>`).join('')+'</div>'}
 function vShop(){const can=S.bx!=today(),left=S.exd==today()?3-S.ex:3,tile=i=>{const s=SK[i],own=S.own.includes(i),on=S.sk==i;return `<button class="sk ${on?'on':''}" onclick="skn(${i})"><div class="pv"><i class="pc w ${s[6]?'sy':''}" style="--pw:${s[0]};--rw:${s[1]}"></i></div><b>${s[5][li()]}</b><small>${on?t3('equipped'):own?t3('equip'):cn+' '+fm(s[4])}</small></button>`},sec=(k,a)=>`<h2>${t3(k)}</h2><div class="sgrid">${a.map(tile).join('')}</div>`;
  return hud()+`<div class="panel row"><span class="gift">🎁</span><div class="g"><b>${t('box')}</b><br><small>${can?'':t('come')}</small></div>${can?`<button class="btn gold" onclick="box(0)">${t('open')}</button>`:''}</div>`+(left>0?`<button class="btn ghost block" onclick="adv()">📺 ${t('ad')} (${left})</button>`:'')+sec('classic',[0,1])+sec('flags',[2,3,4,5,6,7])+sec('metals',[8,9,10,11])}
