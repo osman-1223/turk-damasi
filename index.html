@@ -107,6 +107,7 @@ input.name{font:inherit;font-weight:700;width:100%;padding:12px 14px;border-radi
 .mini{width:100%;max-width:240px;border-radius:12px;display:block;margin:10px auto 0;box-shadow:0 3px 0 #0007}
 .spin{width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:4px solid #ffffff22;border-top-color:var(--gold);animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .radar{position:relative;width:110px;height:110px;margin:6px auto 14px;display:grid;place-items:center}.radar .ava{--s:70px;z-index:2}.radar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:rad 2.2s ease-out infinite}.radar i:nth-child(2){animation-delay:.7s}.radar i:nth-child(3){animation-delay:1.4s}@keyframes rad{from{transform:scale(.5);opacity:.9}to{transform:scale(1.4);opacity:0}}
+.chip{text-align:center;line-height:1.25}.chip small{display:block;font-size:11.5px;font-weight:600}.chip small.ok,.room small.ok{color:var(--ok)}
 /* ---- alt menü ---- */
 nav{position:fixed;z-index:40;bottom:0;left:0;right:0;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#0d1744,#070d26);border-top:2px solid #f2c23055;box-shadow:0 -8px 24px #0007}
 nav button{flex:1;max-width:84px;background:none;border:0;padding:4px 2px;font-size:11.5px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:12px;position:relative}
@@ -223,7 +224,13 @@ const L3={tag:['Anadolu’nun taş oyunu','The classic game of Anatolia','لعب
 rules:['Kurallar','Rules','القواعد'],shop:['Mağaza','Shop','المتجر'],flags:['Bayraklar','Flags','الأعلام'],metals:['Madenler','Metals','المعادن'],classic:['Klasik','Classic','كلاسيكي'],
 equip:['Kullan','Use','استخدم'],equipped:['Seçili','Selected','محدد'],games:['Maç','Games','مباريات'],wins:['Galibiyet','Wins','فوز'],draws:['Beraberlik','Draws','تعادل'],losses:['Mağlubiyet','Losses','خسارة'],
 lessons:['Ders','Lesson','درس'],tacs:['Taktik','Tactic','تكتيك'],howto:['Nasıl oynanır?','How to play','كيف تلعب؟'],soonx:['Yakında','Coming soon','قريبًا'],prize:['Ödül','Prize','الجائزة'],
-nxtp:['Sıradaki bulmaca','Next puzzle','اللغز التالي'],home:['Ana Sayfa','Home','الرئيسية'],vsai:['Bilgisayara karşı','Vs computer','ضد الحاسوب']};
+nxtp:['Sıradaki bulmaca','Next puzzle','اللغز التالي'],home:['Ana Sayfa','Home','الرئيسية'],vsai:['Bilgisayara karşı','Vs computer','ضد الحاسوب'],
+acct:['Hesap','Account','الحساب'],guest:['Misafir hesabı','Guest account','حساب ضيف'],
+guest_d:['Google ile bağlarsan altının, Elo’n ve ilerlemen silinmez; başka cihazda da seninle olur.','Link Google to keep your gold, Elo and progress safe and use them on any device.','اربط حساب Google للحفاظ على ذهبك وتصنيفك وتقدمك واستخدامها على أي جهاز.'],
+link:['Google ile bağla','Link with Google','اربط مع Google'],have:['Başka cihazda hesabın var mı?','Already have an account on another device?','هل لديك حساب على جهاز آخر؟'],signin:['Google ile giriş yap','Sign in with Google','تسجيل الدخول عبر Google'],
+acc_ok:['Hesabın Google’a bağlı. İlerlemen güvende.','Your account is linked to Google. Your progress is safe.','حسابك مرتبط بـ Google. تقدمك في أمان.'],signout:['Çıkış yap','Sign out','تسجيل الخروج'],
+guestwarn:['Misafir hesabıyla oynuyorsun. İlerlemeni korumak için Profil’den Google ile bağla.','You are playing as a guest. Link Google in Profile to keep your progress.','أنت تلعب كضيف. اربط Google من الملف الشخصي للحفاظ على تقدمك.'],
+free:['Ücretsiz','Free','مجاني'],cfgerr:['Google girişi henüz sunucuda etkinleştirilmemiş.','Google sign-in is not enabled on the server yet.','لم يتم تفعيل تسجيل الدخول عبر Google على الخادم بعد.']};
 const t3=k=>L3[k][li()];
 const RULES=[
 ['Tahta ve taşlar','Board and pieces','اللوحة والأحجار','8×8 tahtada her oyuncunun 16 taşı vardır; taşlar ikinci ve üçüncü sıraya dizilir. Beyaz taşlar yukarı doğru ilerler.','The board is 8×8 and each player has 16 men, set up on the second and third rows. White moves up the board.','اللوحة 8×8 ولكل لاعب 16 حجرًا على الصف الثاني والثالث. الأبيض يتقدم للأعلى.',0],
@@ -286,7 +293,7 @@ const DIAG=[null,miniBoard(5,3,[['w',2,2]],[[2,2,1,2],[2,2,2,1],[2,2,2,3]]),mini
 // ---- ortak parçalar
 const today=()=>new Date().toISOString().slice(0,10);
 const hud=(e,g)=>{e=e==null?S.elo:e;g=g==null?S.g:g;return `<div class="hud"><div class="ava" style="--fc:${FC[rkOf(e)]}">${avatar(AV[S.av])}</div><div class="hn"><b>${nm()}</b><small>${L.rk[rkOf(e)][li()]} · ${t('elo')} ${e}</small></div><div class="coin" onclick="go('shop')">${cn}<span>${fm(g)}</span><i>+</i></div></div>`};
-const roomCard=(i,sel,fn,online)=>{const r=RM[i],pz=online?Math.floor(r[3]*1.9):r[4];return `<button class="room ${sel?'on':''}" style="--a:${r[6]}" onclick="${fn}"><span class="sw" style="background:linear-gradient(135deg,${r[0]} 50%,${r[1]} 50%);border-color:${r[2]}"></span><b>${r[5][li()]}</b><small>${cn} ${fm(r[3])} → ${fm(pz)}</small></button>`};
+const roomCard=(i,sel,fn,online)=>{const r=RM[i],pz=online?Math.floor(r[3]*1.9):r[4];return `<button class="room ${sel?'on':''}" style="--a:${r[6]}" onclick="${fn}"><span class="sw" style="background:linear-gradient(135deg,${r[0]} 50%,${r[1]} 50%);border-color:${r[2]}"></span><b>${r[5][li()]}</b><small>${online&&!r[3]?t3('free'):cn+' '+fm(r[3])+' → '+fm(pz)}</small>${online?`<small data-rc="${i}">👥 ${roomN(i)}</small>`:''}</button>`};
 const pcnt=s=>G.b.filter(x=>x*s>0).length;
 const plRow=(a,name,sub,cnt,act,fc)=>`<div class="pl ${act?'act':''}"><div class="ava" style="--s:46px;--fc:${fc}">${avatar(a)}</div><div class="pn"><b>${name}</b><small>${sub}</small></div><div class="cnt">● ${cnt}</div></div>`;
 const gbar=(back,title,right)=>`<div class="gb"><button class="ib" onclick="${back}">${IC.back}</button><div class="gt">${title}</div><div>${right||'<span style="display:inline-block;width:42px"></span>'}</div></div>`;
@@ -329,7 +336,7 @@ function vPuz(){return hud()+`<h2>${t('puz')}</h2><div class="pgrid">`+PZ.map((_
 function vShop(){const can=S.bx!=today(),left=S.exd==today()?3-S.ex:3,tile=i=>{const s=SK[i],own=S.own.includes(i),on=S.sk==i;return `<button class="sk ${on?'on':''}" onclick="skn(${i})"><div class="pv"><i class="pc w ${s[6]?'sy':''}" style="--pw:${s[0]};--rw:${s[1]}"></i></div><b>${s[5][li()]}</b><small>${on?t3('equipped'):own?t3('equip'):cn+' '+fm(s[4])}</small></button>`},sec=(k,a)=>`<h2>${t3(k)}</h2><div class="sgrid">${a.map(tile).join('')}</div>`;
  return hud()+`<div class="panel row"><span class="gift">🎁</span><div class="g"><b>${t('box')}</b><br><small>${can?'':t('come')}</small></div>${can?`<button class="btn gold" onclick="box(0)">${t('open')}</button>`:''}</div>`+(left>0?`<button class="btn ghost block" onclick="adv()">📺 ${t('ad')} (${left})</button>`:'')+sec('classic',[0,1])+sec('flags',[2,3,4,5,6,7])+sec('metals',[8,9,10,11])}
 function vProf(){const wr=S.gm?Math.round(S.w*100/S.gm):0;
- return hud()+`<div class="panel"><h2 style="margin-top:0">${t('name')}</h2><input class="name" maxlength="14" value="${esc(S.name)}" oninput="S.name=this.value;sv()"><h2>${t('av')}</h2><div class="agrid">${AV.map((a,i)=>`<button class="${S.av==i?'on':''}" onclick="S.av=${i};sv();R()"><div class="ava" style="--fc:${S.av==i?'#f2c230':'#6b7080'}">${avatar(a)}</div></button>`).join('')}</div></div>
+ return hud()+acctPanel()+`<div class="panel"><h2 style="margin-top:0">${t('name')}</h2><input class="name" maxlength="14" value="${esc(S.name)}" oninput="S.name=this.value;sv()"><h2>${t('av')}</h2><div class="agrid">${AV.map((a,i)=>`<button class="${S.av==i?'on':''}" onclick="S.av=${i};sv();R()"><div class="ava" style="--fc:${S.av==i?'#f2c230':'#6b7080'}">${avatar(a)}</div></button>`).join('')}</div></div>
  <div class="panel"><div class="stats"><div><b>${S.gm}</b><small>${t3('games')}</small></div><div><b class="up">${S.w}</b><small>${t3('wins')}</small></div><div><b>${S.d}</b><small>${t3('draws')}</small></div><div><b class="down">${S.l}</b><small>${t3('losses')}</small></div></div><p class="m" style="margin:10px 0 0">${t('elr')}</p></div>
  <div class="panel"><h2 style="margin-top:0">${t('snd')}</h2><div class="chips">${[[0,'toff'],[.3,'low'],[.6,'mid'],[1,'high']].map(x=>`<button class="chip ${S.vol==x[0]?'on':''}" onclick="S.vol=${x[0]};sv();snd('mv');R()">${t(x[1])}</button>`).join('')}<button class="chip ${S.vib?'on':''}" onclick="S.vib=${S.vib?0:1};sv();R()">📳 ${t('vib')}</button></div><h2>${t('tm')}</h2><div class="chips">${[0,15,30,60,120].map(v=>`<button class="chip ${S.tm==v?'on':''}" onclick="S.tm=${v};sv();R()">${v?v+' s':t('toff')}</button>`).join('')}</div><h2>${t('lang')}</h2><div class="chips">${[['tr','Türkçe'],['en','English'],['ar','العربية']].map(x=>`<button class="chip ${S.lang==x[0]?'on':''}" onclick="S.lang='${x[0]}';sv();R()">${x[1]}</button>`).join('')}</div></div>
  <button class="big ind" onclick="V='rules';R()"><span class="ic">${IC.book}</span><span><b>${t3('howto')}</b></span></button>`}
@@ -345,25 +352,45 @@ function R(){document.documentElement.lang=S.lang;document.documentElement.dir=S
 
 // ======================= ÇEVRİMİÇİ (Supabase) =======================
 const SBU='https://eijxuopvcinqqlxubqtg.supabase.co',SBK='sb_publishable_bj3dO6UP36FyK6SljEMSbw_Mhshi_ay';
-const L2={conn:['Bağlanıyor…','Connecting…','جارٍ الاتصال…'],nolib:['Çevrimiçi bağlantı yüklenemedi. İnternetini kontrol et.','Could not load the online connection. Check your internet.','تعذّر تحميل الاتصال. تحقق من الإنترنت.'],retry:['Tekrar dene','Retry','أعد المحاولة'],find:['Rakip bul','Find opponent','ابحث عن خصم'],srch:['Rakip aranıyor…','Searching for an opponent…','جارٍ البحث عن خصم…'],cncl:['İptal','Cancel','إلغاء'],undoreq:['Geri alma iste','Request undo','اطلب التراجع'],undoq:['Rakibin geri almak istiyor. Kabul ediyor musun?','Your opponent wants to undo a move. Accept?','خصمك يريد التراجع. هل توافق؟'],acc:['Kabul','Accept','قبول'],dec:['Reddet','Decline','رفض'],wait:['Rakibin cevabı bekleniyor…','Waiting for your opponent…','بانتظار رد الخصم…'],sure:['Emin misin?','Are you sure?','هل أنت متأكد؟'],ok:['Tamam','OK','حسنًا'],onlp:['Çevrimiçi profil','Online profile','الملف الأونلاين'],resume:['Maça dön','Back to the game','العودة إلى المباراة'],notturn:['Sıra rakipte','Not your turn','ليس دورك'],okc:['Bağlı','Connected','متصل'],lost:['Bağlantı yok, yeniden deniyor…','Connection lost, retrying…','لا يوجد اتصال، جارٍ إعادة المحاولة…'],info:['Çevrimiçi altın ve Elo, çevrimdışı olanlardan ayrıdır. Geri alma yalnızca rakip kabul ederse olur. Süren dolarsa maçı kaybedersin.','Online gold and Elo are separate from offline. Undo only works if your opponent agrees. You lose if your time runs out.','الذهب والتصنيف في الأونلاين منفصلان عن الأوفلاين. التراجع فقط بموافقة الخصم. تخسر إذا انتهى وقتك.']};
+const L2={conn:['Bağlanıyor…','Connecting…','جارٍ الاتصال…'],nolib:['Çevrimiçi bağlantı yüklenemedi. İnternetini kontrol et.','Could not load the online connection. Check your internet.','تعذّر تحميل الاتصال. تحقق من الإنترنت.'],retry:['Tekrar dene','Retry','أعد المحاولة'],find:['Rakip bul','Find opponent','ابحث عن خصم'],srch:['Rakip aranıyor…','Searching for an opponent…','جارٍ البحث عن خصم…'],cncl:['İptal','Cancel','إلغاء'],undoreq:['Geri alma iste','Request undo','اطلب التراجع'],undoq:['Rakibin geri almak istiyor. Kabul ediyor musun?','Your opponent wants to undo a move. Accept?','خصمك يريد التراجع. هل توافق؟'],acc:['Kabul','Accept','قبول'],dec:['Reddet','Decline','رفض'],wait:['Rakibin cevabı bekleniyor…','Waiting for your opponent…','بانتظار رد الخصم…'],sure:['Emin misin?','Are you sure?','هل أنت متأكد؟'],ok:['Tamam','OK','حسنًا'],onlp:['Çevrimiçi profil','Online profile','الملف الأونلاين'],resume:['Maça dön','Back to the game','العودة إلى المباراة'],waitn:['{n} bekliyor','{n} waiting','{n} ينتظر'],onlnow:['oyuncu şu an oyunda ya da rakip bekliyor','players are in a match or waiting right now','لاعبون في مباراة أو ينتظرون الآن'],notturn:['Sıra rakipte','Not your turn','ليس دورك'],okc:['Bağlı','Connected','متصل'],lost:['Bağlantı yok, yeniden deniyor…','Connection lost, retrying…','لا يوجد اتصال، جارٍ إعادة المحاولة…'],info:['Çevrimiçi altın ve Elo, çevrimdışı olanlardan ayrıdır. Geri alma yalnızca rakip kabul ederse olur. Süren dolarsa maçı kaybedersin.','Online gold and Elo are separate from offline. Undo only works if your opponent agrees. You lose if your time runs out.','الذهب والتصنيف في الأونلاين منفصلان عن الأوفلاين. التراجع فقط بموافقة الخصم. تخسر إذا انتهى وقتك.']};
 const t2=k=>L2[k][li()];
-let SB=null,NET={uid:null,pr:null,room:1,tm:60,g:null,opp:null,my:1,st:'',err:'',fin:null,before:null,busy:0};
-const sbc=()=>SB||(typeof supabase!='undefined'?(SB=supabase.createClient(SBU,SBK)):null);
+let SB=null,NET={user:null,stats:[],uid:null,pr:null,room:1,tm:60,g:null,opp:null,my:1,st:'',err:'',fin:null,before:null,busy:0};
+const sbc=()=>{if(!SB&&typeof supabase!='undefined'){SB=supabase.createClient(SBU,SBK);SB.auth.onAuthStateChange((e,se)=>{NET.user=se&&se.user||null;if(V=='prof')R()})}return SB};
 const rkOf=e=>{let k=0;RT.forEach((v,i)=>{if(e>=v)k=i});return k};
 const POLL=()=>window.__POLL||1500;
 const wt=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms||window.__WT||8000))]);   // yanıt gelmezse bekleme
 const nowS=()=>Date.now()+(NET.off||0);                                                                          // sunucu saatine göre şimdi
 let HT=0;function hint(m){if(!G)return;G.hint=m;R();clearTimeout(HT);HT=setTimeout(()=>{if(G&&G.hint){G.hint='';R()}},2000)}
 const conn=()=>{const ok=(NET.bad||0)<2&&Date.now()-(NET.ls||0)<6000;return `<span style="color:${ok?'#2a9d5c':'#d33'}">● ${ok?t2('okc'):t2('lost')}</span>`};
-function go(v){V=v;if(v=='onl')netInit();R()}
+const stat=(r,tm)=>{const x=(NET.stats||[]).find(z=>z.room==r&&z.move_time==tm);return x?{w:+x.waiting,p:+x.playing}:{w:0,p:0}};
+const roomN=r=>[15,30,60,120].reduce((a,tm)=>{const q=stat(r,tm);return a+q.w+q.p},0);
+const totalN=()=>RM.reduce((a,_,r)=>a+roomN(r),0);
+const chipTxt=(r,tm)=>{const q=stat(r,tm);return '👥 '+(q.w+q.p)+(q.w?' ('+t2('waitn').replace('{n}',q.w)+')':'')};
+function paintStats(){try{document.querySelectorAll('[data-rc]').forEach(e=>{e.textContent='👥 '+roomN(+e.dataset.rc)});document.querySelectorAll('[data-tc]').forEach(e=>{const tm=+e.dataset.tc;e.textContent=chipTxt(NET.room,tm);e.className=stat(NET.room,tm).w?'ok':''});const x=document.getElementById('tot');if(x)x.textContent=totalN()}catch(e){}}
+async function netStats(){if(V!='onl'||!NET.uid)return;try{const r=await wt(sbc().rpc('lobby_stats'),6000);if(r.data){NET.stats=r.data;paintStats()}}catch(e){}}
+const statsBar=()=>`<div class="panel row" style="padding:10px 14px"><span style="font-size:24px">👥</span><div class="g"><b id="tot" style="font-size:20px">${totalN()}</b> <span class="m">${t2('onlnow')}</span></div></div>`;
+const guestWarn=()=>NET.user&&NET.user.is_anonymous?`<div class="panel" style="padding:10px 14px;border-color:var(--gold)"><small style="color:#ffe7a1">${t3('guestwarn')}</small></div>`:'';
+// ---- hesap (Google)
+const redir=()=>location.origin+location.pathname;
+const friendly=m=>/provider is not enabled|Unsupported provider|anual linking|disabled/i.test(m||'')?t3('cfgerr'):m;
+async function netLink(){NET.err='';const c=sbc();if(!c)return;const r=await c.auth.linkIdentity({provider:'google',options:{redirectTo:redir()}});if(r.error){NET.err=friendly(r.error.message);R()}}
+async function netGoogle(){NET.err='';const c=sbc();if(!c)return;const r=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:redir()}});if(r.error){NET.err=friendly(r.error.message);R()}}
+async function netOut(){await sbc().auth.signOut();clearInterval(NET.poll);clearInterval(NET.tick);clearInterval(NET.si);NET.uid=null;NET.user=null;NET.pr=null;NET.g=null;NET.opp=null;NET.fin=null;NET.err='';R()}
+async function netPeek(){const c=sbc();if(!c||NET.uid)return;try{const se=(await c.auth.getSession()).data.session;NET.user=se?se.user:null}catch(e){}if(V=='prof')R()}
+const acctPanel=()=>{if(typeof supabase=='undefined')return '';const u=NET.user;let b;
+ if(u&&!u.is_anonymous)b=`<div class="row"><span style="font-size:26px;color:var(--ok)">✓</span><div class="g"><b>${esc(u.email||'Google')}</b></div></div><p class="m">${t3('acc_ok')}</p><button class="btn ghost" onclick="netOut()">${t3('signout')}</button>`;
+ else if(u)b=`<b>${t3('guest')}</b><p class="m">${t3('guest_d')}</p><button class="btn gold block" onclick="netLink()">${t3('link')}</button><p class="m" style="margin:12px 0 6px">${t3('have')}</p><button class="btn ghost block" onclick="netGoogle()">${t3('signin')}</button>`;
+ else b=`<p class="m" style="margin-top:0">${t3('guest_d')}</p><button class="btn gold block" onclick="netGoogle()">${t3('signin')}</button>`;
+ return `<div class="panel"><h2 style="margin-top:0">${t3('acct')}</h2>${b}${errP()}</div>`};
+function go(v){V=v;if(v=='onl')netInit();if(v=='prof')netPeek();R()}
 async function refreshProf(){const r=await sbc().from('profiles').select('*').eq('id',NET.uid).single();if(r.data)NET.pr=r.data}
 async function netInit(){const c=sbc();if(!c){NET.err='lib';return R()}
  const prof=()=>c.rpc('set_profile',{p_name:(S.name||'Oyuncu').slice(0,14),p_avatar:S.av,p_skin:0});
- if(NET.uid){if(!NET.g&&NET.st!='search')prof().then(refreshProf).then(R);return}
+ if(NET.uid){if(!NET.g&&NET.st!='search')prof().then(refreshProf).then(R);netStats();return}
  if(NET.st=='conn')return;NET.st='conn';NET.err='';R();
  try{let u=(await c.auth.getSession()).data.session;u=u&&u.user;
   if(!u){const r=await c.auth.signInAnonymously();if(r.error)throw r.error;u=r.data.user}
-  NET.uid=u.id;await prof();await refreshProf();
+  NET.uid=u.id;NET.user=u;await prof();await refreshProf();netStats();clearInterval(NET.si);NET.si=setInterval(netStats,5000);
   const ag=await c.from('games').select('*').eq('status','active').limit(1);
   if(ag.data&&ag.data[0]){NET.before={elo:NET.pr.elo,gold:+NET.pr.gold+ +ag.data[0].fee};await netOpen(ag.data[0])}
  }catch(e){NET.err=e.message||'error'}
@@ -374,7 +401,7 @@ async function netFind(){const c=sbc();NET.err='';if(+NET.pr.gold<RM[NET.room][3
  if(r.error){NET.err=r.error.message;return R()}
  if(r.data){const g=await c.from('games').select('*').eq('id',r.data).single();return netOpen(g.data)}
  NET.st='search';clearInterval(NET.poll);
- NET.poll=setInterval(async()=>{if(NET.sb&&Date.now()-NET.sb<10000)return;NET.sb=Date.now();try{const ag=await wt(c.from('games').select('*').eq('status','active').limit(1));
+ NET.poll=setInterval(async()=>{if(NET.sb&&Date.now()-NET.sb<10000)return;NET.sb=Date.now();try{if(Date.now()-(NET.pg||0)>5000){NET.pg=Date.now();c.rpc('queue_ping').then(()=>{},()=>{})}const ag=await wt(c.from('games').select('*').eq('status','active').limit(1));
   if(ag.data&&ag.data[0]){clearInterval(NET.poll);NET.st='';snd('mv');await netOpen(ag.data[0])}}catch(e){}NET.sb=0},POLL());R()}
 async function netCancel(){clearInterval(NET.poll);NET.st='';try{await sbc().rpc('leave_queue')}catch(e){}R()}
 async function netOpen(g){NET.my=g.white==NET.uid?1:-1;NET.fin=null;NET.g=null;NET.cfm=0;NET.err='';
@@ -414,13 +441,13 @@ function netDone(){clearInterval(NET.poll);clearInterval(NET.tick);NET.g=null;NE
 const soonTiles=()=>`<h2>${t3('soonx')}</h2><div class="tiles">${[['shield','cl'],['medal','lg'],['trophy','tr']].map(x=>`<div class="tile" style="opacity:.55">${IC[x[0]]}${t(x[1])}</div>`).join('')}</div>`;
 const errP=()=>NET.err&&NET.err!='lib'?`<p class="warn">${esc(String(NET.err))}</p>`:'';
 const hudOn=()=>NET.pr?hud(NET.pr.elo,+NET.pr.gold):hud();
-function vOnl(){let h=hudOn();
+function vOnl(){let h=hudOn()+guestWarn();
  if(NET.err=='lib')return h+`<div class="panel center">${t2('nolib')}<br><br><button class="btn" onclick="NET.err='';netInit()">${t2('retry')}</button></div>`+soonTiles();
  if(!NET.uid)return h+(NET.st=='conn'?`<div class="panel center"><div class="spin"></div>${t2('conn')}</div>`:`<div class="panel center">${errP()}<button class="btn" onclick="netInit()">${t2('retry')}</button></div>`)+soonTiles();
  const p=NET.pr||{elo:1000,gold:0},fee=RM[NET.room][3],poor=+p.gold<fee;
  if(NET.g&&NET.g.status=='active')return h+`<button class="big gold" onclick="V='net';R()"><span class="ic">${IC.sword}</span><span><b>${t2('resume')}</b></span></button>`+soonTiles();
  if(NET.st=='search')return h+`<div class="panel center"><div class="radar"><i></i><i></i><i></i><div class="ava" style="--fc:#f2c230">${avatar(AV[S.av])}</div></div><b>${t2('srch')}</b><br><br><button class="btn ghost" onclick="netCancel()">${t2('cncl')}</button></div>`+soonTiles();
- return h+`<h2>${t('room')}</h2><div class="rooms">${RM.map((r,i)=>roomCard(i,NET.room==i,`NET.room=${i};R()`,1)).join('')}</div><h2>${t('tm')}</h2><div class="chips">${[15,30,60,120].map(v=>`<button class="chip ${NET.tm==v?'on':''}" onclick="NET.tm=${v};R()">${v} s</button>`).join('')}</div><button class="big pri" ${poor?'disabled':''} onclick="netFind()"><span class="ic">${IC.sword}</span><span><b>${t2('find')}</b><small>${RM[NET.room][5][li()]} · ${cn} ${fm(fee)}</small></span></button>${poor?`<p class="warn">${t('noG')}</p>`:''}${errP()}<p class="m">${t2('info')}</p>`+soonTiles()}
+ return h+statsBar()+`<h2>${t('room')}</h2><div class="rooms">${RM.map((r,i)=>roomCard(i,NET.room==i,`NET.room=${i};R()`,1)).join('')}</div><h2>${t('tm')}</h2><div class="chips">${[15,30,60,120].map(v=>`<button class="chip ${NET.tm==v?'on':''}" onclick="NET.tm=${v};R()"><b>${v} s</b><small data-tc="${v}" class="${stat(NET.room,v).w?'ok':''}">${chipTxt(NET.room,v)}</small></button>`).join('')}</div><button class="big pri" ${poor?'disabled':''} onclick="netFind()"><span class="ic">${IC.sword}</span><span><b>${t2('find')}</b><small>${RM[NET.room][5][li()]} · ${cn} ${fm(fee)}${stat(NET.room,NET.tm).w?' · '+t2('waitn').replace('{n}',stat(NET.room,NET.tm).w):''}</small></span></button>${poor?`<p class="warn">${t('noG')}</p>`:''}${errP()}<p class="m">${t2('info')}</p>`+soonTiles()}
 function vNet(){const g=NET.g;if(!g)return vOnl();const o=NET.opp,f=NET.fin,me=NET.my,mine=g.turn==me,left=Math.max(0,Math.ceil((new Date(g.deadline)-nowS())/1000)),rm=RM[g.room||0],oav=AV[o.avatar]||AV[0];
  let h=gbar("V='onl';R()",rm[5][li()],`<span class="chip2">${cn} ${fm(g.fee)}</span>`)+plRow(oav,esc(o.name||'?'),L.rk[rkOf(o.elo)][li()]+' · '+t('elo')+' '+o.elo,pcnt(-me),!mine&&g.status=='active',FC[rkOf(o.elo)])+board();
  if(f&&f.res)h+=`<div class="modal">${f.res=='win'?confetti():''}<div class="mc ${f.res=='win'?'win':''}"><div class="mt">${t(f.res)}</div><div class="mrow"><span>${t('elo')}</span><span class="${f.de>0?'up':f.de<0?'down':''}">${NET.pr.elo} (${f.de>0?'+':''}${f.de})</span></div><div class="mrow"><span>${cn}</span><span class="${f.dg>0?'up':f.dg<0?'down':''}">${f.dg>0?'+':''}${fm(f.dg)}</span></div><button class="btn" onclick="netDone()">${t2('ok')}</button></div></div>`;
@@ -431,6 +458,7 @@ function vNet(){const g=NET.g;if(!g)return vOnl();const o=NET.opp,f=NET.fin,me=N
   h+=`<div class="acts">`+(!mine&&g.prev&&!g.undo_by?`<button class="btn ghost" onclick="netUndoReq()">${IC.undo.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')} ${t2('undoreq')}</button>`:'')+`<button class="btn ghost" onclick="netResign()">${IC.flag.replace('<svg','<svg width="18" height="18" style="vertical-align:-3px"')} ${NET.cfm?t2('sure'):t('rsg')}</button></div>`}
  return h+errP()+plRow(AV[S.av],nm(),L.rk[rkOf(NET.pr?NET.pr.elo:1000)][li()]+' · '+t('elo')+' '+(NET.pr?NET.pr.elo:''),pcnt(me),mine&&g.status=='active',FC[rkOf(NET.pr?NET.pr.elo:1000)])}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET.g)netPoll()});window.addEventListener('online',()=>{if(NET.g)netPoll()});window.addEventListener('focus',()=>{if(NET.g)netPoll()});
+if(/access_token|[?&]code=|error_description/.test(location.href)){sbc();V='prof';const em=/error_description=([^&#]+)/.exec(location.href);if(em)NET.err=friendly(decodeURIComponent(em[1].replace(/\+/g,' ')));netPeek()}
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 R();
